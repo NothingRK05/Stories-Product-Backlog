@@ -505,11 +505,33 @@ html[data-theme="light"] .story-table td {
   border-bottom: 1px solid #e0e0e0;
 }
 
-.story-table tr:hover {
-  background: rgba(143, 123, 255, 0.07);
+/* Zebra striping for better readability */
+.story-table tbody tr:nth-child(odd) {
+  background-color: #1a1a1a;
 }
 
-/* Zebra striping for better readability */
+.story-table tbody tr:nth-child(even) {
+  background-color: #252525;
+}
+
+/* Zebra striping for light theme */
+html[data-theme="light"] .story-table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+html[data-theme="light"] .story-table tbody tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+/* Row Hover Effect */
+.story-table tbody tr:hover {
+  background-color: rgba(143, 123, 255, 0.12);
+}
+
+html[data-theme="light"] .story-table tbody tr:hover {
+  background-color: rgba(143, 123, 255, 0.12);
+}
+
 
 
 

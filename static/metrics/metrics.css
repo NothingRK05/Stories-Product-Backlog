@@ -132,3 +132,29 @@ html[data-theme="light"] .metrics-table tfoot td {
     min-height: 210px;
     font-size: 17px;
 }
+
+
+
+/* Zebra Striping - Dark Mode */
+
+.metrics-table tbody tr:nth-child(odd) {
+  background-color: #1a1a1a;
+}
+
+.metrics-table tbody tr:nth-child(even) {
+  background-color: #252525;
+}
+
+/* Zebra Striping - Light Mode */
+html[data-theme="light"] .metrics-table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+html[data-theme="light"] .metrics-table tbody tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+/* Row Hover Effect */
+.metrics-table tbody tr:hover {
+  background-color: rgba(143, 123, 255, 0.12);
+}
