@@ -37,6 +37,7 @@ const totalStoryPointsDisplay = document.getElementById("totalStoryPoints");
 const exportJsonBtn      = document.getElementById("exportJsonBtn");
 const importJsonBtn      = document.getElementById("importJsonBtn");
 const importJsonInput    = document.getElementById("importJsonInput");
+const exportMdBtn        = document.getElementById("exportMdBtn");
 const exportPdfBtn       = document.getElementById("exportPdfBtn");
 
 // State
@@ -469,6 +470,75 @@ importJsonInput.onchange = async () => {
     `Imported ${valid.length} stor${valid.length === 1 ? "y" : "ies"}.` +
     (skipped > 0 ? ` Skipped ${skipped} invalid entr${skipped === 1 ? "y" : "ies"} (missing description).` : "")
   );
+};
+
+// ── Export Markdown ──────────────────────────────────────────────
+// Downloads every story currently in the product backlog as a .md file.
+
+exportMdBtn.onclick = async () => {
+  if (!cachedStories.length) {
+    showPopup("Nothing to Export", "The product backlog is empty.");
+    return;
+  }
+
+  // Get project name
+  const projectSnap = await getDoc(doc(db, "projects", projectId));
+  const projectName = projectSnap.exists()
+    ? projectSnap.data().projectName || "Project"
+    : "Project";
+
+  // Create Markdown heading and project information
+  let markdown = `# Product Backlog\n\n`;
+  markdown += `**Project:** ${projectName}\n\n`;
+  markdown += `**Date:** ${new Date().toLocaleDateString()}\n\n`;
+
+  // Create story table
+  markdown += `## User Stories\n\n`;
+  markdown += `| ID | User Story / Task | Priority | Story Points | Spike | Status | Assigned |\n`;
+  markdown += `|---|---|---|---|---|---|---|\n`;
+
+  sortedStories().forEach(story => {
+    const description = (story.description || "")
+      .replace(/\|/g, "\\|")
+      .replace(/\n/g, " ");
+
+    markdown += `| ${story.numericId || ""} `;
+    markdown += `| ${description} `;
+    markdown += `| ${story.priority || ""} `;
+    markdown += `| ${story.estimate ?? ""} `;
+    markdown += `| ${story.spike || ""} `;
+    markdown += `| ${story.status || ""} `;
+    markdown += `| ${story.assigned || "Unassigned"} |\n`;
+  });
+
+  // Add backlog totals
+  const totalStories = cachedStories.length;
+
+  const totalStoryPoints = cachedStories.reduce(
+    (total, story) => total + (Number(story.estimate) || 0),
+    0
+  );
+
+  markdown += `\n## Backlog Totals\n\n`;
+  markdown += `- **Total Stories:** ${totalStories}\n`;
+  markdown += `- **Total Story Points:** ${totalStoryPoints}\n`;
+
+  // Create and download Markdown file
+  const blob = new Blob([markdown], {
+    type: "text/markdown;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `product-backlog-${projectName.replace(/[^a-z0-9]/gi, "-")}.md`;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
 };
 
 // ── Export PDF ──────────────────────────────────────────────────

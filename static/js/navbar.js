@@ -96,6 +96,7 @@
         "newNoteBtn",
         "exportJsonBtn",
         "importJsonBtn",
+        "exportMdBtn",
         "exportPdfBtn",
         "completeSprintBtn"
     ];
@@ -177,6 +178,7 @@ const navIcons = {
     "Export JSON": "download",
     "Import JSON": "upload",
     "Export PDF": "download",
+    "Export MD": "file-text",
     "Complete Sprint": "circle-check",
     "+ Create Note": "notebook-pen"
 };

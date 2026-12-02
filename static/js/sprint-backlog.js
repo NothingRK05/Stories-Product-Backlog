@@ -20,6 +20,7 @@ import { showLoading, hideLoading } from "./loading.js";
 const storyList         = document.getElementById("storyList");
 const completeSprintBtn = document.getElementById("completeSprintBtn");
 const projectNameDisplay = document.getElementById("projectName");
+const exportMdBtn       = document.getElementById("exportMdBtn");
 const exportPdfBtn      = document.getElementById("exportPdfBtn");
 const totalStoriesDisplay = document.getElementById("totalStories");
 const totalStoryPointsDisplay = document.getElementById("totalStoryPoints");
@@ -342,6 +343,86 @@ document.getElementById("confirmCompleteSprintBtn").onclick = async () => {
   sprintStoriesCache = [];
   hideLoading();
   await loadStories();
+};
+
+// ── Export Markdown ──────────────────────────────────────────────
+// Downloads every story currently in the sprint backlog as a .md file.
+
+exportMdBtn.onclick = async () => {
+  if (!cachedStories.length) {
+    alert("The sprint backlog is empty.");
+    return;
+  }
+
+  // Get project name
+  const projectSnap = await getDoc(doc(db, "projects", projectId));
+  const projectName = projectSnap.exists()
+    ? projectSnap.data().projectName || "Project"
+    : "Project";
+
+  // Create Markdown heading and project information
+  let markdown = `# Sprint Backlog\n\n`;
+  markdown += `**Project:** ${projectName}\n\n`;
+  markdown += `**Date:** ${new Date().toLocaleDateString()}\n\n`;
+
+  // Create story table
+  markdown += `## User Stories\n\n`;
+  markdown += `| ID | User Story / Task | Priority | Story Points | Spike | Status | Assigned |\n`;
+  markdown += `|---|---|---|---|---|---|---|\n`;
+
+  sortedStories().forEach(story => {
+    const description = (story.description || "")
+      .replace(/\|/g, "\\|")
+      .replace(/\n/g, " ");
+
+    markdown += `| ${story.numericId || ""} `;
+    markdown += `| ${description} `;
+    markdown += `| ${story.priority || ""} `;
+    markdown += `| ${story.estimate ?? ""} `;
+    markdown += `| ${story.spike || ""} `;
+    markdown += `| ${story.status || ""} `;
+    markdown += `| ${story.assigned || "Unassigned"} |\n`;
+  });
+
+  // Calculate sprint totals
+  const totalStories = cachedStories.length;
+
+  const totalStoryPoints = cachedStories.reduce(
+    (total, story) => total + (Number(story.estimate) || 0),
+    0
+  );
+
+  // Add backlog totals
+  markdown += `\n## Sprint Totals\n\n`;
+  markdown += `- **Total Stories:** ${totalStories}\n`;
+  markdown += `- **Total Story Points:** ${totalStoryPoints}\n`;
+
+  // Add completed and unfinished story counts
+  const completedStories = cachedStories.filter(
+    story => story.status === "Done"
+  ).length;
+
+  const unfinishedStories = totalStories - completedStories;
+
+  markdown += `- **Completed Stories:** ${completedStories}\n`;
+  markdown += `- **Unfinished Stories:** ${unfinishedStories}\n`;
+
+  // Create and download Markdown file
+  const blob = new Blob([markdown], {
+    type: "text/markdown;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `sprint-backlog-${projectName.replace(/[^a-z0-9]/gi, "-")}.md`;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
 };
 
 // ── Export PDF ──────────────────────────────────────────────────
