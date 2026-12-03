@@ -35,6 +35,45 @@
     <h2 class="title">Sprint Backlog</h2>
     <p id="projectName" class="project-subtitle">Loading project...</p>
 
+    <!-- Sprint Schedule -->
+<div class="sprint-schedule">
+  <div class="sprint-schedule-header">
+    <h3>Sprint Schedule</h3>
+    <span id="sprintDateStatus">Set your sprint timeline</span>
+  </div>
+
+  <div class="sprint-date-fields">
+    <div>
+      <label for="sprintStartDate">Start Date</label>
+      <input type="date" id="sprintStartDate" required>
+    </div>
+
+    <div>
+      <label for="sprintEndDate">End Date</label>
+      <input type="date" id="sprintEndDate" required>
+    </div>
+
+    <button id="saveSprintDatesBtn" class="btn">
+      Save Schedule
+    </button>
+  </div>
+
+  <p id="sprintDateMessage" class="sprint-date-message"></p>
+</div>
+
+<div id="sprintDateDisplay" class="sprint-date-display" hidden>
+    <div>
+        <span>START</span>
+        <strong id="formattedSprintStart"></strong>
+    </div>
+
+    <div>
+        <span>END</span>
+        <strong id="formattedSprintEnd"></strong>
+    </div>
+</div>
+
+
   <div class="legacy-nav-buttons">
         <a id="switchProductBtn" class="btn">Switch to Product Backlog</a>
       <a id="switchMetricsBtn" class="btn">Switch to Metrics</a>

@@ -1492,3 +1492,69 @@ html[data-theme="light"] .settings-section p {
     width: 24px;
     height: 24px;
 }
+
+/* Sprint Schedule Container */
+.sprint-schedule {
+    width: min(760px, calc(100vw - 48px));
+    max-width: 760px;
+    box-sizing: border-box;
+    margin: 35px auto;
+    padding: 28px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+}
+
+/* Header */
+.sprint-schedule-header {
+    margin-bottom: 25px;
+}
+
+.sprint-schedule-header h3 {
+    font-size: 22px;
+}
+
+/* Date fields */
+.sprint-date-fields {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+}
+
+.sprint-date-fields > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.sprint-date-fields input {
+    width: 100%;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 12px;
+    font-size: 14px;
+}
+
+/* Save button */
+#saveSprintDatesBtn {
+    min-height: 46px;
+    padding: 0 24px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .sprint-schedule {
+        width: calc(100% - 30px);
+        padding: 18px;
+    }
+
+    .sprint-date-fields {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sprint-date-fields > div {
+        width: 100%;
+    }
+}

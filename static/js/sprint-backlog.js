@@ -24,6 +24,15 @@ const exportPdfBtn      = document.getElementById("exportPdfBtn");
 const totalStoriesDisplay = document.getElementById("totalStories");
 const totalStoryPointsDisplay = document.getElementById("totalStoryPoints");
 
+// Sprint Schedule Elements
+const sprintStartDateInput = document.getElementById("sprintStartDate");
+const sprintEndDateInput = document.getElementById("sprintEndDate");
+const saveSprintDatesBtn = document.getElementById("saveSprintDatesBtn");
+const sprintDateMessage = document.getElementById("sprintDateMessage");
+const sprintDateStatus = document.getElementById("sprintDateStatus");
+
+let isProjectOwner = false;
+
 const projectId = new URLSearchParams(window.location.search).get("project");
 
 let currentUid    = null;
@@ -58,12 +67,84 @@ onAuthStateChanged(auth, async (user) => {
     window.location.href = "/projects";
     return;
   }
+
+  // Load sprint dates
+isProjectOwner = project.ownerUid === currentUid;
+
+sprintStartDateInput.value = project.sprintStartDate || "";
+sprintEndDateInput.value = project.sprintEndDate || "";
+
+sprintStartDateInput.disabled = !isProjectOwner;
+sprintEndDateInput.disabled = !isProjectOwner;
+saveSprintDatesBtn.hidden = !isProjectOwner;
+
+sprintDateStatus.textContent =
+    project.sprintStartDate && project.sprintEndDate
+        ? "Sprint dates configured"
+        : "No sprint dates configured";
+
+        
     // Display the current project name
     projectNameDisplay.textContent = project.projectName || "Team Workspace";
 
  await loadStories();
 startRealtimeStories();
 });
+
+
+// Save Sprint Schedule
+saveSprintDatesBtn.addEventListener("click", async () => {
+    if (!isProjectOwner || !currentUid) return;
+
+    const startDate = sprintStartDateInput.value;
+    const endDate = sprintEndDateInput.value;
+
+    sprintDateMessage.className = "sprint-date-message";
+
+    if (!startDate || !endDate) {
+        sprintDateMessage.textContent =
+            "Please select both a start and end date.";
+        sprintDateMessage.classList.add("error");
+        return;
+    }
+
+    if (endDate < startDate) {
+        sprintDateMessage.textContent =
+            "End date cannot be before start date.";
+        sprintDateMessage.classList.add("error");
+        return;
+    }
+
+    try {
+        saveSprintDatesBtn.disabled = true;
+
+        await updateDoc(doc(db, "projects", projectId), {
+            sprintStartDate: startDate,
+            sprintEndDate: endDate,
+            sprintDatesUpdatedAt: serverTimestamp(),
+            sprintDatesUpdatedBy: currentUid
+        });
+
+        sprintDateStatus.textContent = "Sprint dates configured";
+
+        sprintDateMessage.textContent =
+            "Sprint schedule saved successfully!";
+
+        sprintDateMessage.classList.add("success");
+
+    } catch (error) {
+        console.error("Sprint schedule error:", error);
+
+        sprintDateMessage.textContent =
+            "Unable to save sprint dates.";
+
+        sprintDateMessage.classList.add("error");
+
+    } finally {
+        saveSprintDatesBtn.disabled = false;
+    }
+});
+
 
 async function loadStories() {
   showLoading();
